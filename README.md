@@ -4,14 +4,39 @@ Projet réalisé en binôme par **Hamza El Amri** et **Aymane Mobarek Armel**.
 
 Laboratoire de supervision et de détection d’incidents sur Linux. Un agent Wazuh collecte les événements d’un poste Ubuntu, le gestionnaire applique des règles de détection et de corrélation, puis un script Python enrichit certaines alertes à l’aide d’indicateurs de compromission publics. Le tableau de bord Wazuh permet de suivre les résultats.
 
+## Architecture du laboratoire
+
 ```mermaid
 flowchart LR
-    A[Ubuntu et Auditd] --> B[Agent Wazuh]
-    B --> C[Gestionnaire Wazuh]
-    C -->|Alertes sélectionnées| D[Enrichissement CTI en Python]
-    E[Indicateurs publics CIRCL] --> D
-    D --> C
-    C --> F[Tableau de bord Wazuh]
+    subgraph ENDPOINT[VM Ubuntu supervisée]
+        A[Auditd et journaux Linux] --> B[Agent Wazuh]
+    end
+    subgraph SOC[VM de supervision]
+        C[Gestionnaire Wazuh] --> D[Tableau de bord Wazuh]
+        C -->|Alertes sélectionnées| E[Enrichissement CTI en Python]
+        E -->|Résultats| C
+        F[Cache local des indicateurs] --> E
+    end
+    B -->|Journaux collectés| C
+    G[Flux public CIRCL] -->|Mise à jour horaire| F
+```
+
+## Parcours d’une alerte
+
+Le gestionnaire centralise les journaux et applique les règles. Pour certaines alertes, le script Python compare des informations comme une adresse IP ou une empreinte de fichier aux indicateurs en cache. En cas de correspondance, il produit une alerte enrichie que l’analyste peut examiner dans le tableau de bord.
+
+```mermaid
+flowchart TD
+    A[Événement Linux] --> B[Collecte par l’agent Wazuh]
+    B --> C[Détection et corrélation dans Wazuh]
+    C --> D[Alerte initiale]
+    D --> E{Alerte sélectionnée pour la CTI ?}
+    E -->|Non| H[Consultation dans le tableau de bord]
+    E -->|Oui| F{Correspondance dans le cache CIRCL ?}
+    F -->|Non| H
+    F -->|Oui| G[Alerte enrichie]
+    G --> H
+    H --> I[Qualification et réponse par l’analyste]
 ```
 
 ## Fichiers
@@ -32,8 +57,7 @@ flowchart LR
 
 Les règles et l’enrichissement correspondent aux sources et aux scénarios du laboratoire. La qualification des alertes et les décisions de remédiation relèvent de l’analyste. Le dépôt réunit la chaîne défensive et ses configurations de référence. Un déploiement sur un autre environnement demande d’adapter la collecte et de vérifier chaque règle avec les journaux locaux.
 
-## Sujet du projet et référence
+## Sujet académique
 
 Le [sujet de troisième année du cycle ingénieur à l’ENSA Fès](Projet_final_IM_SOC.pdf) couvre quatre volets : collecte et normalisation des journaux, corrélation dans un SIEM, enrichissement par la CTI et préparation de la réponse à incident. La réponse à incident reste du ressort de l’analyste dans notre laboratoire.
 
-L’article d’Omar El Bouhsaini sur C3rb3rus a inspiré l’enchaînement entre collecte, détection et enrichissement des alertes. Notre réalisation applique cette démarche à un poste Ubuntu supervisé par Wazuh et Auditd, avec un enrichissement écrit en Python. [End-to-End SOC Automation: Wazuh, Suricata, Shuffle & TheHive](https://c3rb3rus.dev/posts/vregergerg/)
