@@ -31,3 +31,9 @@ flowchart LR
 ## Périmètre
 
 Les règles et l’enrichissement correspondent aux sources et aux scénarios du laboratoire. La qualification des alertes et les décisions de remédiation relèvent de l’analyste. Le dépôt réunit la chaîne défensive et ses configurations de référence. Un déploiement sur un autre environnement demande d’adapter la collecte et de vérifier chaque règle avec les journaux locaux.
+
+## Sujet du projet et référence
+
+Le [sujet de troisième année du cycle ingénieur à l’ENSA Fès](Projet_final_IM_SOC.pdf) couvre quatre volets : collecte et normalisation des journaux, corrélation dans un SIEM, enrichissement par la CTI et préparation de la réponse à incident. La réponse à incident reste du ressort de l’analyste dans notre laboratoire.
+
+L’article d’Omar El Bouhsaini sur C3rb3rus a inspiré l’enchaînement entre collecte, détection et enrichissement des alertes. Notre réalisation applique cette démarche à un poste Ubuntu supervisé par Wazuh et Auditd, avec un enrichissement écrit en Python. [End-to-End SOC Automation: Wazuh, Suricata, Shuffle & TheHive](https://c3rb3rus.dev/posts/vregergerg/)
