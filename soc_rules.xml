@@ -1,0 +1,107 @@
+<group name="soc_lab,">
+  <rule id="100100" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="event.dataset" type="pcre2">^soc\.training$</field>
+    <field name="simulation" type="pcre2">^true$</field>
+    <description>Télémétrie de simulation du mini-SOC</description>
+  </rule>
+
+  <rule id="100110" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event.action" type="pcre2">^authentication_failed$</field>
+    <description>Simulation — échec d’authentification pour $(user.name)</description>
+  </rule>
+
+  <rule id="100111" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event.action" type="pcre2">^authentication_succeeded$</field>
+    <description>Simulation — authentification réussie pour $(user.name)</description>
+  </rule>
+
+  <rule id="100112" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event.action" type="pcre2">^sudo_denied$</field>
+    <description>Simulation — demande sudo refusée pour $(user.name)</description>
+  </rule>
+
+  <rule id="100113" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event.action" type="pcre2">^file_renamed$</field>
+    <field name="observed_file.path" type="pcre2">^/var/tmp/soc-demo/[^/]+\.locked$</field>
+    <description>Simulation — renommage vers une extension surveillée</description>
+  </rule>
+
+  <rule id="100114" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event.action" type="pcre2">^systemd_unit_written$</field>
+    <field name="observed_file.path" type="pcre2">^/etc/systemd/system/[^/]+\.service$</field>
+    <description>Simulation — création ou modification d’une unité systemd</description>
+  </rule>
+
+  <rule id="100115" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event.action" type="pcre2">^systemd_unit_enabled$</field>
+    <description>Simulation — activation d’une unité systemd</description>
+  </rule>
+
+  <rule id="100116" level="4">
+    <if_sid>100100</if_sid>
+    <field name="event.action" type="pcre2">^indicator_observed$</field>
+    <description>Simulation — observable à analyser par le module CTI</description>
+    <group>soc_cti_input,</group>
+  </rule>
+
+  <rule id="100121" level="8" frequency="5" timeframe="120">
+    <if_sid>100110</if_sid>
+    <if_matched_sid>100110</if_matched_sid>
+    <same_field>correlation.key</same_field>
+    <description>Simulation — échecs d’authentification répétés pour $(user.name) depuis $(source.ip)</description>
+    <mitre><id>T1110.001</id></mitre>
+    <group>soc_correlation,authentication_failures,</group>
+  </rule>
+
+  <rule id="100122" level="12" frequency="2" timeframe="120">
+    <if_sid>100111</if_sid>
+    <if_matched_sid>100121</if_matched_sid>
+    <same_field>correlation.key</same_field>
+    <description>Simulation — connexion réussie après les échecs de $(user.name) depuis $(source.ip)</description>
+    <mitre><id>T1110.001</id><id>T1078.003</id></mitre>
+    <group>soc_correlation,soc_cti_input,authentication_success,</group>
+  </rule>
+
+  <rule id="100123" level="8" frequency="3" timeframe="60">
+    <if_sid>100112</if_sid>
+    <if_matched_sid>100112</if_matched_sid>
+    <same_field>correlation.key</same_field>
+    <description>Simulation — refus sudo répétés pour $(user.name)</description>
+    <mitre><id>T1548.003</id></mitre>
+    <group>soc_correlation,privilege_escalation,</group>
+  </rule>
+
+  <rule id="100124" level="11" frequency="5" timeframe="30">
+    <if_sid>100113</if_sid>
+    <if_matched_sid>100113</if_matched_sid>
+    <same_field>correlation.key</same_field>
+    <different_field>observed_file.path</different_field>
+    <description>Simulation — série de renommages vers l’extension surveillée</description>
+    <mitre><id>T1486</id></mitre>
+    <group>soc_correlation,file_activity,</group>
+  </rule>
+
+  <rule id="100125" level="10" frequency="2" timeframe="120">
+    <if_sid>100115</if_sid>
+    <if_matched_sid>100114</if_matched_sid>
+    <same_field>correlation.key</same_field>
+    <description>Simulation — activation d’une unité systemd après sa modification</description>
+    <mitre><id>T1543.002</id></mitre>
+    <group>soc_correlation,service_activity,</group>
+  </rule>
+
+  <rule id="100130" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="integration" type="pcre2">^soc-circl-cti$</field>
+    <field name="event.action" type="pcre2">^indicator_matched$</field>
+    <description>CTI CIRCL OSINT — indicateur $(cti.type) présent dans l’alerte $(cti.original_alert_id)</description>
+    <group>soc_cti_match,</group>
+  </rule>
+</group>

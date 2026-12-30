@@ -1,0 +1,13 @@
+[Unit]
+Description=Synchronisation des indicateurs CIRCL OSINT du mini-SOC
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=wazuh
+Group=wazuh
+StateDirectory=soc-cti
+UMask=0027
+NoNewPrivileges=true
+ExecStart=/usr/bin/python3 /opt/soc-lab/cti.py update --cache /var/lib/soc-cti/cache.json

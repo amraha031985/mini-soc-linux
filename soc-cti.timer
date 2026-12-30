@@ -1,0 +1,9 @@
+[Unit]
+Description=Mise à jour périodique des indicateurs du mini-SOC
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target
